@@ -1,0 +1,162 @@
+[
+  {
+    "id": "cpu-ryzen-7800x3d",
+    "name": "AMD Ryzen 7 7800X3D Prozessor",
+    "category": "PC-Komponenten",
+    "price": 389.00,
+    "description": "8-Kern Desktop-CPU mit 3D V-Cache für Sockel AM5, ideal für Gaming-Systeme und schnelle Rechner.",
+    "tags": ["CPU", "Prozessor", "AM5", "Hardware", "Gaming-PC"]
+  },
+  {
+    "id": "gpu-rtx-4070-super",
+    "name": "NVIDIA GeForce RTX 4070 Super Grafikkarte",
+    "category": "PC-Komponenten",
+    "price": 629.00,
+    "description": "Leistungsstarke PCIe 4.0 GPU mit 12 GB GDDR6X Grafikspeicher, Raytracing und DLSS 3.",
+    "tags": ["GPU", "Grafikkarte", "PCIe", "Hardware", "Gaming"]
+  },
+  {
+    "id": "mb-asus-b650",
+    "name": "ASUS TUF Gaming B650-Plus WiFi Mainboard",
+    "category": "PC-Komponenten",
+    "price": 179.00,
+    "description": "ATX-Hauptplatine für AMD Sockel AM5 mit DDR5-Unterstützung, M.2 Steckplätzen und WLAN.",
+    "tags": ["Mainboard", "Motherboard", "Hauptplatine", "AM5", "ATX"]
+  },
+  {
+    "id": "ram-corsair-32gb",
+    "name": "Corsair Vengeance 32GB DDR5-6000 Arbeitsspeicher",
+    "category": "PC-Komponenten",
+    "price": 114.90,
+    "description": "2x 16 GB Dual-Channel DDR5 RAM Kit mit hoher Taktfrequenz für Desktop-Computer.",
+    "tags": ["RAM", "Arbeitsspeicher", "DDR5", "Speicher", "Desktop"]
+  },
+  {
+    "id": "ssd-samsung-990pro",
+    "name": "Samsung 990 PRO 2TB NVMe M.2 SSD",
+    "category": "PC-Komponenten",
+    "price": 169.00,
+    "description": "Ultraschnelle interne PCIe 4.0 Solid State Drive Festplatte mit bis zu 7450 MB/s Lesegeschwindigkeit.",
+    "tags": ["SSD", "NVMe", "M.2", "Festplatte", "Speicher"]
+  },
+  {
+    "id": "psu-bequiet-750w",
+    "name": "be quiet! Pure Power 12 M 750W Netzteil",
+    "category": "PC-Komponenten",
+    "price": 109.00,
+    "description": "Vollmodulares ATX 3.0 Computer-Netzteil mit 80+ Gold Zertifizierung und leisem 120mm Lüfter.",
+    "tags": ["Netzteil", "PSU", "Stromversorgung", "ATX", "Modular"]
+  },
+  {
+    "id": "case-fractal-north",
+    "name": "Fractal Design North ATX PC-Gehäuse",
+    "category": "PC-Komponenten",
+    "price": 139.00,
+    "description": "Schlichtes Mid-Tower Computergehäuse mit Echtholzfront, Mesh-Belüftung und Platz für große Grafikkarten.",
+    "tags": ["Gehäuse", "Tower", "Case", "ATX", "Airflow"]
+  },
+  {
+    "id": "cooler-noctua-nhd15",
+    "name": "Noctua NH-D15 chromax.black CPU-Kühler",
+    "category": "PC-Komponenten",
+    "price": 119.00,
+    "description": "Leiser Dual-Tower Luftkühler mit zwei 140mm Lüftern und Wärmeleitpaste für Prozessoren.",
+    "tags": ["Kühler", "CPU-Kühler", "Lüfter", "Wärmeleitpaste", "Kühlung"]
+  },
+  {
+    "id": "monitor-dell-27-4k",
+    "name": "Dell UltraSharp U2723QE 27 Zoll 4K Monitor",
+    "category": "Peripherie & Büro",
+    "price": 549.00,
+    "description": "Gestochen scharfer IPS-Bildschirm mit USB-C Hub, ergonomischem Standfuß und hoher Farbgenauigkeit.",
+    "tags": ["Monitor", "Bildschirm", "4K", "IPS", "Büro"]
+  },
+  {
+    "id": "mouse-mx-master-3s",
+    "name": "Logitech MX Master 3S Kabellose Maus",
+    "category": "Peripherie & Büro",
+    "price": 89.90,
+    "description": "Ergonomische Funkmaus mit leisen Klicks, MagSpeed-Scrollrad und Bluetooth für produktives Arbeiten.",
+    "tags": ["Maus", "Kabellos", "Bluetooth", "Ergonomie", "Schreibtisch"]
+  },
+  {
+    "id": "kb-keychron-q1",
+    "name": "Keychron Q1 Pro Mechanische Tastatur",
+    "category": "Peripherie & Büro",
+    "price": 199.00,
+    "description": "Kabellose mechanische Tastatur mit Aluminiumgehäuse, Hot-Swap-Switches und DE-ISO Layout.",
+    "tags": ["Tastatur", "Keyboard", "Mechanisch", "Bluetooth", "Schreibtisch"]
+  },
+  {
+    "id": "arm-ergotron-lx",
+    "name": "Ergotron LX Monitorarm Schwenkarm",
+    "category": "Peripherie & Büro",
+    "price": 149.00,
+    "description": "Robuste Tischhalterung für Monitore bis 34 Zoll für eine aufrechte Sitzhaltung am Arbeitsplatz.",
+    "tags": ["Monitorarm", "Tischhalterung", "Ergonomie", "Arbeitsplatz", "Schreibtisch"]
+  },
+  {
+    "id": "headset-sony-xm5",
+    "name": "Sony WH-1000XM5 Bluetooth Kopfhörer",
+    "category": "Audio & Technik",
+    "price": 299.00,
+    "description": "Over-Ear Kopfhörer mit aktivem Noise Cancelling, klarem Mikrofon für Calls und 30 Stunden Akkulaufzeit.",
+    "tags": ["Kopfhörer", "ANC", "Bluetooth", "Audio", "Musik"]
+  },
+  {
+    "id": "charger-anker-100w",
+    "name": "Anker Prime 100W GaN USB-C Ladegerät",
+    "category": "Audio & Technik",
+    "price": 59.99,
+    "description": "Kompaktes Schnellladegerät mit drei Anschlüssen zum gleichzeitigen Laden von Laptop, Tablet und Smartphone.",
+    "tags": ["Ladegerät", "USB-C", "Netzteil", "GaN", "Reisen"]
+  },
+  {
+    "id": "coffee-delonghi-evo",
+    "name": "De'Longhi Magnifica Evo Kaffeevollautomat",
+    "category": "Küche & Haushalt",
+    "price": 429.00,
+    "description": "Vollautomatische Espressomaschine mit integriertem Mahlwerk und Milchaufschäumer für Cappuccino und Latte.",
+    "tags": ["Kaffee", "Kaffeemaschine", "Espresso", "Küche", "Frühstück"]
+  },
+  {
+    "id": "kettle-fellow-stagg",
+    "name": "Fellow Stagg EKG Elektrischer Wasserkocher",
+    "category": "Küche & Haushalt",
+    "price": 165.00,
+    "description": "Präzisions-Schwanenhalskocher mit gradgenauer Temperaturregelung für Filterkaffee und Tee.",
+    "tags": ["Wasserkocher", "Kaffee", "Tee", "Filterkaffee", "Küche"]
+  },
+  {
+    "id": "light-philips-hue",
+    "name": "Philips Hue White & Color Starter-Set E27",
+    "category": "Küche & Haushalt",
+    "price": 129.00,
+    "description": "Intelligente LED-Lampen mit Bridge für dimmbare Raumbeleuchtung und Steuerung per App oder Sprache.",
+    "tags": ["Smart Home", "Lampe", "Beleuchtung", "LED", "Wohnung"]
+  },
+  {
+    "id": "vacuum-dyson-v12",
+    "name": "Dyson V12 Detect Slim Akku-Staubsauger",
+    "category": "Küche & Haushalt",
+    "price": 499.00,
+    "description": "Leichter kabelloser Handstaubsauger mit Stauberkennung und hoher Saugkraft für Hartböden und Teppiche.",
+    "tags": ["Staubsauger", "Reinigung", "Haushalt", "Akku", "Wohnung"]
+  },
+  {
+    "id": "watch-garmin-265",
+    "name": "Garmin Forerunner 265 GPS-Laufuhr",
+    "category": "Sport & Outdoor",
+    "price": 449.00,
+    "description": "Leichte Multisport-Smartwatch mit AMOLED-Display, Pulsmessung und Trainingsanalyse fürs Laufen.",
+    "tags": ["Sportuhr", "Laufen", "Joggen", "GPS", "Fitness"]
+  },
+  {
+    "id": "pack-deuter-30",
+    "name": "Deuter Trans Alpine 30 Fahrradrucksack",
+    "category": "Sport & Outdoor",
+    "price": 125.00,
+    "description": "Wetterfester Tourenrucksack mit belüftetem Rückensystem, Regenhülle und Fach für Werkzeug.",
+    "tags": ["Rucksack", "Fahrrad", "Outdoor", "Wandern", "Tour"]
+  }
+]

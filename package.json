@@ -1,0 +1,13 @@
+{
+  "name": "inteligente-suche",
+  "version": "1.0.0",
+  "description": "Demo für eine intelligente Produktsuche mit Hugging Face Embeddings",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
