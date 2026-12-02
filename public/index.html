@@ -9,11 +9,9 @@
   <body>
     <main class="container">
       <header class="header">
-        <div>
-          <h1>Intelligente Suche – Demo</h1>
-          <p class="subtitle">
-            Direkte Produktsuche &amp; semantische Satzsuche mit Hugging Face Embeddings
-          </p>
+        <div class="title-wrap">
+          <h1>Intelligente Suche</h1>
+          <span class="subtitle">Direkt- &amp; Satzsuche (Demo)</span>
         </div>
         <div id="api-status-box" class="api-box"></div>
       </header>
@@ -23,35 +21,31 @@
           <input
             id="search-input"
             type="search"
-            placeholder='Produkt oder Satz eingeben, z. B. "Teile für den PC bau" oder "RTX 4070"'
+            placeholder='Produkt oder Satz suchen, z. B. "Prozessoren" oder "Teile für den PC bau"'
             autocomplete="off"
           />
           <button id="search-btn" type="submit">Suchen</button>
-          <button id="reset-btn" type="button" class="secondary">Alle zeigen</button>
+          <button id="reset-btn" type="button" class="secondary">Alle</button>
         </form>
 
         <div class="controls-row">
           <div class="examples">
-            <span class="examples-label">Test-Beispiele:</span>
             <button type="button" class="chip" data-query="Teile für den PC bau">
               Teile für den PC bau
             </button>
+            <button type="button" class="chip" data-query="Prozessoren">Prozessoren</button>
             <button type="button" class="chip" data-query="RTX 4070">RTX 4070</button>
-            <button type="button" class="chip" data-query="AMD Ryzen 7">AMD Ryzen 7</button>
             <button type="button" class="chip" data-query="Kaffee am Morgen">
               Kaffee am Morgen
             </button>
             <button type="button" class="chip" data-query="Ausrüstung fürs Homeoffice">
-              Ausrüstung fürs Homeoffice
-            </button>
-            <button type="button" class="chip" data-query="Sport und Laufen">
-              Sport und Laufen
+              Homeoffice
             </button>
           </div>
 
           <label class="debug-toggle">
             <input id="debug-checkbox" type="checkbox" />
-            <span>Alle Produkte mit Scores (Debug)</span>
+            <span>Scores (Debug)</span>
           </label>
         </div>
       </section>
@@ -59,10 +53,10 @@
       <div id="error-banner" class="error-banner hidden"></div>
       <div id="status-bar" class="status-bar">Lade Produkte...</div>
 
-      <section id="results-grid" class="results-grid"></section>
+      <section id="results-grid" class="results-list"></section>
 
       <section id="debug-section" class="debug-section hidden">
-        <h2>Alle Produkte nach Score sortiert (Debug-Ansicht)</h2>
+        <h2>Alle Produkte nach Score (Debug)</h2>
         <div class="table-wrap">
           <table>
             <thead>
@@ -71,7 +65,7 @@
                 <th>Kategorie</th>
                 <th>Typ</th>
                 <th>Semantik</th>
-                <th>Lex-Bonus</th>
+                <th>Lex</th>
                 <th>Gesamt</th>
               </tr>
             </thead>

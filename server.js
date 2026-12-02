@@ -33,8 +33,8 @@ function loadEnvFile(envPath) {
 loadEnvFile(path.join(__dirname, '.env'));
 
 const PORT = Number(process.env.PORT || 3000);
-const PRIMARY_MODEL = process.env.HF_MODEL || 'intfloat/multilingual-e5-large';
-const FALLBACK_MODEL = 'mixedbread-ai/deepset-mxbai-embed-de-large-v1';
+const PRIMARY_MODEL = process.env.HF_MODEL || 'mixedbread-ai/deepset-mxbai-embed-de-large-v1';
+const FALLBACK_MODEL = 'intfloat/multilingual-e5-large';
 
 const PRODUCTS_PATH = path.join(__dirname, 'data', 'products.json');
 const CACHE_DIR = path.join(__dirname, '.cache');
@@ -242,6 +242,44 @@ function tokenize(str) {
   return norm.split(/\s+/).filter((t) => t.length >= 2 && !STOPWORDS.has(t));
 }
 
+function stemGermanToken(tok) {
+  let t = tok;
+  if (t.length <= 4) return t;
+  for (const suffix of ['ern', 'en', 'er', 'es', 'e', 'n', 's']) {
+    if (t.endsWith(suffix) && t.length - suffix.length >= 4) {
+      t = t.slice(0, t.length - suffix.length);
+      break;
+    }
+  }
+  return t;
+}
+
+function normalizeStem(tok) {
+  return stemGermanToken(normalizeText(tok)).replace(/aeu/g, 'au');
+}
+
+function tokenMatchesWordList(tok, words) {
+  const tokPlain = normalizePlain(tok);
+  const tokStem = normalizeStem(tok);
+  const tokPlainStem = stemGermanToken(tokPlain);
+
+  return words.some((w) => {
+    if (w.length < 2) return false;
+    const wPlain = normalizePlain(w);
+    const wStem = normalizeStem(w);
+    const wPlainStem = stemGermanToken(wPlain);
+    return (
+      w === tok ||
+      wPlain === tokPlain ||
+      wStem === tokStem ||
+      wPlainStem === tokPlainStem ||
+      (tokStem.length >= 5 &&
+        wStem.length >= 5 &&
+        (wStem.startsWith(tokStem) || tokStem.startsWith(wStem)))
+    );
+  });
+}
+
 function computeLexicalMetrics(query, product) {
   const qNorm = normalizeText(query);
   const qPlain = normalizePlain(query);
@@ -249,43 +287,52 @@ function computeLexicalMetrics(query, product) {
   const namePlain = normalizePlain(product.name);
   const catNorm = normalizeText(product.category);
   const tagsNorm = product.tags.map(normalizeText);
-  const fullNorm = `${nameNorm} ${catNorm} ${tagsNorm.join(' ')} ${normalizeText(product.description)}`;
+  const descNorm = normalizeText(product.description);
+
+  const nameWords = nameNorm.split(/\s+/).filter(Boolean);
+  const tagWords = tagsNorm.join(' ').split(/\s+/).filter(Boolean);
+  const catWords = catNorm.split(/\s+/).filter(Boolean);
+  const descWords = descNorm.split(/\s+/).filter(Boolean);
 
   const queryTokens = tokenize(query);
   const nameExactSubstring =
     qNorm.length >= 3 && (nameNorm.includes(qNorm) || namePlain.includes(qPlain));
 
   let nameTokenHits = 0;
-  let totalTokenHits = 0;
+  let tagTokenHits = 0;
+  let descTokenHits = 0;
 
   for (const tok of queryTokens) {
-    const tokPlain = normalizePlain(tok);
-    const inName = nameNorm.includes(tok) || namePlain.includes(tokPlain);
-    const inAny = inName || fullNorm.includes(tok) || fullNorm.includes(tokPlain);
-    if (inName) nameTokenHits++;
-    if (inAny) totalTokenHits++;
+    if (tokenMatchesWordList(tok, nameWords)) {
+      nameTokenHits++;
+    } else if (tokenMatchesWordList(tok, tagWords) || tokenMatchesWordList(tok, catWords)) {
+      tagTokenHits++;
+    } else if (tokenMatchesWordList(tok, descWords)) {
+      descTokenHits++;
+    }
   }
 
   const nameCoverage = queryTokens.length > 0 ? nameTokenHits / queryTokens.length : 0;
-  const fullCoverage = queryTokens.length > 0 ? totalTokenHits / queryTokens.length : 0;
+  const tagCoverage = queryTokens.length > 0 ? tagTokenHits / queryTokens.length : 0;
+  const descCoverage = queryTokens.length > 0 ? descTokenHits / queryTokens.length : 0;
 
-  // Direct hit if query is explicitly matching the product name or tag closely
+  // Direct hit if query matches product name (including German plural/stem like Prozessoren -> Prozessor)
+  // or a single-word query directly matches a primary product tag
   const isDirectHit =
     nameExactSubstring ||
     (queryTokens.length > 0 && nameCoverage >= 0.65 && queryTokens.length <= 4) ||
-    (queryTokens.length === 1 &&
-      tagsNorm.some((tag) => tag === queryTokens[0] || tag.includes(queryTokens[0])));
+    (queryTokens.length === 1 && tagTokenHits === 1);
 
   const lexBonus =
     (nameExactSubstring ? 0.25 : 0) +
-    nameCoverage * 0.14 +
-    fullCoverage * 0.06;
+    nameCoverage * 0.16 +
+    tagCoverage * 0.05 +
+    descCoverage * 0.015;
 
   return {
     isDirectHit,
     nameExactSubstring,
     nameCoverage,
-    fullCoverage,
     lexBonus,
   };
 }
@@ -309,27 +356,36 @@ function rankAndFilterProducts(query, queryVector, catalogVectors) {
   scored.sort((a, b) => b.combinedScore - a.combinedScore);
 
   const directHits = scored.filter((item) => item.isDirectHit);
-  const semValues = scored.map((item) => item.semScore);
-  const topSem = Math.max(...semValues);
+  const semSorted = [...scored].sort((a, b) => b.semScore - a.semScore);
+  const semValues = semSorted.map((item) => item.semScore);
+  const topSem = semValues[0];
   const meanSem = semValues.reduce((acc, v) => acc + v, 0) / semValues.length;
   const variance =
     semValues.reduce((acc, v) => acc + (v - meanSem) ** 2, 0) / semValues.length;
   const stdSem = Math.sqrt(variance);
 
-  // Adaptive cutoff for semantic sentence queries
-  const semThreshold = Math.max(topSem - 0.052, meanSem + 0.35 * stdSem);
+  // Baseline adaptive cutoff for semantic queries
+  let semThreshold = Math.max(topSem - 0.062, meanSem + 0.35 * stdSem);
+
+  // Detect a sharp semantic cliff in top candidates (e.g. single-intent query vs multi-part query)
+  for (let i = 0; i < Math.min(5, semSorted.length - 1); i++) {
+    const gap = semSorted[i].semScore - semSorted[i + 1].semScore;
+    if (gap >= 0.024 && semSorted[i + 1].semScore < topSem - 0.025) {
+      semThreshold = Math.max(semThreshold, semSorted[i].semScore - 0.001);
+      break;
+    }
+  }
 
   let mode = 'semantic';
   let filtered;
 
   if (directHits.length > 0) {
     mode = 'direct';
-    // Include all direct hits plus any extremely close semantic neighbors (within 0.02 of topSem)
     const directIds = new Set(directHits.map((d) => d.id));
     filtered = scored.filter(
       (item) =>
         directIds.has(item.id) ||
-        (item.semScore >= topSem - 0.02 && item.semScore >= semThreshold)
+        (item.semScore >= topSem - 0.015 && item.semScore >= semThreshold)
     );
   } else {
     filtered = scored.filter((item) => item.semScore >= semThreshold);
@@ -341,12 +397,12 @@ function rankAndFilterProducts(query, queryVector, catalogVectors) {
     }
   }
 
-  // Normalize display relevance percentage relative to practical E5 similarity band
-  const minBand = Math.min(meanSem - stdSem, 0.7);
-  const maxBand = Math.max(topSem, 0.88);
+  // Normalize display relevance percentage relative to cosine similarity band
+  const minBand = Math.min(meanSem - stdSem, 0.65);
+  const maxBand = Math.max(topSem, 0.82);
   const toPercent = (item) => {
     if (item.isDirectHit) {
-      return Math.min(99, Math.max(88, Math.round(item.combinedScore * 85)));
+      return Math.min(99, Math.max(88, Math.round(item.combinedScore * 88)));
     }
     const norm = (item.semScore - minBand) / Math.max(0.08, maxBand - minBand);
     return Math.min(98, Math.max(40, Math.round(45 + norm * 52)));

@@ -42,7 +42,8 @@ function showError(msg) {
 function renderApiStatus(health) {
   hasServerKey = Boolean(health.hasServerKey);
   if (hasServerKey) {
-    apiStatusBox.innerHTML = `<span class="api-pill">HF API Key (.env) aktiv · ${escapeHtml(health.model)}</span>`;
+    const shortModel = (health.model || '').split('/').pop();
+    apiStatusBox.innerHTML = `<span class="api-pill">HF aktiv · ${escapeHtml(shortModel)}</span>`;
     return;
   }
 
@@ -51,7 +52,7 @@ function renderApiStatus(health) {
       <input
         id="hf-key-input"
         type="password"
-        placeholder="Hugging Face API Key (hf_...)"
+        placeholder="HF API Key (hf_...)"
         value="${escapeHtml(sessionApiKey)}"
       />
     </div>
@@ -65,7 +66,7 @@ function renderApiStatus(health) {
 
 function renderProducts(items, isSearchResult = false) {
   if (!items || items.length === 0) {
-    resultsGrid.innerHTML = '<p>Keine passenden Produkte gefunden.</p>';
+    resultsGrid.innerHTML = '<p class="empty-msg">Keine passenden Produkte gefunden.</p>';
     return;
   }
 
@@ -73,7 +74,7 @@ function renderProducts(items, isSearchResult = false) {
     .map((p) => {
       const badgeHtml = isSearchResult
         ? `<span class="badge ${p.matchType === 'direct' ? 'direct' : 'semantic'}">
-             ${p.matchType === 'direct' ? 'Direkttreffer' : 'Semantisch'} · ${p.relevancePercent}%
+             ${p.matchType === 'direct' ? 'Direkt' : 'Semantisch'} · ${p.relevancePercent}%
            </span>`
         : '';
 
@@ -83,19 +84,18 @@ function renderProducts(items, isSearchResult = false) {
           : '';
 
       return `
-        <article class="card">
-          <div class="card-top">
-            <span class="category">${escapeHtml(p.category)}</span>
-            ${badgeHtml}
+        <article class="row-item">
+          <div class="row-main">
+            <div class="row-title-line">
+              <span class="row-title">${escapeHtml(p.name)}</span>
+              <span class="category">${escapeHtml(p.category)}</span>
+            </div>
+            <p class="desc" title="${escapeHtml(p.description)}">${escapeHtml(p.description)}</p>
           </div>
-          <h3>${escapeHtml(p.name)}</h3>
-          <p class="desc">${escapeHtml(p.description)}</p>
-          <div class="tags">
-            ${(p.tags || []).map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join('')}
-          </div>
-          <div class="card-footer">
-            <span class="price">${formatPrice(p.price)}</span>
+          <div class="row-right">
             ${rawScoreHtml}
+            ${badgeHtml}
+            <span class="price">${formatPrice(p.price)}</span>
           </div>
         </article>
       `;
@@ -138,7 +138,7 @@ async function loadInitialCatalog() {
     const data = await prodRes.json();
     renderApiStatus(health);
     lastSearchPayload = null;
-    statusBar.textContent = `Vorgefertigte Produkte (${data.totalCount}) – bereit für direkte Produktsuche oder ganze Sätze.`;
+    statusBar.textContent = `${data.totalCount} vorgefertigte Produkte`;
     renderProducts(data.products, false);
     renderDebugTable(null);
   } catch (err) {
@@ -154,7 +154,7 @@ async function runSearch(query) {
 
   showError('');
   searchBtn.disabled = true;
-  statusBar.textContent = `Suche läuft über Hugging Face API für "${trimmed}"...`;
+  statusBar.textContent = `Suche nach "${trimmed}"...`;
 
   try {
     const res = await fetch('/api/search', {
@@ -173,9 +173,8 @@ async function runSearch(query) {
     }
 
     lastSearchPayload = data;
-    const modeLabel =
-      data.mode === 'direct' ? 'Direkte Produktsuche' : 'Semantische Satzsuche';
-    statusBar.textContent = `${data.totalCount} Treffer für "${data.query}" (${modeLabel} · Modell: ${data.model} · ${data.tookMs} ms)`;
+    const modeLabel = data.mode === 'direct' ? 'Direktsuche' : 'Semantische Suche';
+    statusBar.textContent = `${data.totalCount} Treffer für "${data.query}" (${modeLabel} · ${data.tookMs} ms)`;
     renderProducts(data.results, true);
     renderDebugTable(data.allScored);
   } catch (err) {
